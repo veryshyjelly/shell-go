@@ -34,11 +34,11 @@ func (c Command) Execute(shell *Shell) (err error) {
 	case echo:
 		fmt.Println(strings.Join(c.Args, " "))
 	case type_:
-		cmd, er := shell.ParseCommand(c.Args[0])
-		if er != nil {
+		if cmd, er := shell.ParseCommand(c.Args[0]); er != nil {
 			return er
+		} else {
+			fmt.Println(cmd)
 		}
-		fmt.Println(cmd)
 	case pwd:
 		wd, _ := os.Getwd()
 		fmt.Println(wd)
@@ -48,14 +48,15 @@ func (c Command) Execute(shell *Shell) (err error) {
 		}
 		pth := c.Args[0]
 		if pth[0] == '.' {
-			pth, err = filepath.Abs(pth)
-			if err != nil {
+			if pth, err = filepath.Abs(pth); err != nil {
 				return errors.New("invalid path")
 			}
 		} else if pth[0] == '~' {
 			pth = os.Getenv("HOME")
 		}
-		err = os.Chdir(pth)
+		if err = os.Chdir(pth); err != nil {
+			err = errors.New(fmt.Sprintf("cd: %s: No such file or directory", c.Args[0]))
+		}
 	case exit:
 		exitCode := 0
 		if len(c.Args) > 0 {
