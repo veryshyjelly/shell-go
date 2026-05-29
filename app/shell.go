@@ -91,7 +91,7 @@ func (shell *Shell) FindExecutable(path string) (string, error) {
 		if err != nil || stat.Mode()&0111 == 0 {
 			continue
 		}
-		return path, nil
+		return fullPath, nil
 	}
 
 	return "", errors.New("file not found")
