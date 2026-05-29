@@ -1,9 +1,6 @@
 package main
 
-import (
-	"fmt"
-)
-
 func main() {
-	fmt.Print("$ ")
+	shell := NewShell()
+	_ = shell.Exec()
 }
