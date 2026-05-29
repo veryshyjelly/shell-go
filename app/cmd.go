@@ -49,7 +49,7 @@ func (c Command) Execute(shell *Shell) (err error) {
 	case executable:
 		return exec.Command(c.ExecutablePath, c.Args[1:]...).Run()
 	case unknown:
-		return errors.New("%s: not found" + c.Cmd)
+		return errors.New(c.Cmd + ": not found")
 	}
 
 	return

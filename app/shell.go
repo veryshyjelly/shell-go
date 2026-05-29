@@ -37,6 +37,7 @@ func (shell *Shell) Exec() error {
 		cmd, err := shell.ParseCommand(input)
 		if err != nil {
 			fmt.Println(err.Error())
+			continue
 		}
 		err = cmd.Execute(shell)
 		if err != nil {
