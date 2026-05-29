@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -47,7 +48,14 @@ func (c Command) Execute(shell *Shell) (err error) {
 		}
 		os.Exit(exitCode)
 	case executable:
-		return exec.Command(c.ExecutablePath, c.Args[1:]...).Run()
+		_, file := filepath.Split(c.ExecutablePath)
+		cmd := exec.Command(file, c.Args...)
+		cmd.Dir = shell.Cwd
+		cmd.Path = c.ExecutablePath
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Stdin = os.Stdin
+		err = cmd.Run()
 	case unknown:
 		return errors.New(c.Cmd + ": not found")
 	}
