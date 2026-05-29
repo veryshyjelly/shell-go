@@ -11,14 +11,12 @@ import (
 
 type Shell struct {
 	Path []string
-	Cwd  string
 }
 
 func NewShell() Shell {
 	path := os.Getenv("PATH")
 	return Shell{
 		Path: strings.Split(path, string(os.PathListSeparator)),
-		Cwd:  os.Getenv("PWD"),
 	}
 }
 
@@ -59,6 +57,10 @@ func (shell *Shell) ParseCommand(cmd string) (Command, error) {
 		command.Type = echo
 	case "type":
 		command.Type = type_
+	case "pwd":
+		command.Type = pwd
+	case "cd":
+		command.Type = cd
 	case "exit":
 		command.Type = exit
 	default:

@@ -22,6 +22,8 @@ type CommandType int
 const (
 	echo CommandType = iota
 	type_
+	pwd
+	cd
 	exit
 	executable
 	unknown
@@ -30,13 +32,30 @@ const (
 func (c Command) Execute(shell *Shell) (err error) {
 	switch c.Type {
 	case echo:
-		_, err = fmt.Println(strings.Join(c.Args, " "))
+		fmt.Println(strings.Join(c.Args, " "))
 	case type_:
 		cmd, er := shell.ParseCommand(c.Args[0])
 		if er != nil {
 			return er
 		}
-		_, err = fmt.Println(cmd)
+		fmt.Println(cmd)
+	case pwd:
+		wd, _ := os.Getwd()
+		fmt.Println(wd)
+	case cd:
+		if len(c.Args) < 1 {
+			return errors.New("no path given")
+		}
+		pth := c.Args[0]
+		if pth[0] == '.' {
+			pth, err = filepath.Abs(pth)
+			if err != nil {
+				return errors.New("invalid path")
+			}
+		} else if pth[0] == '~' {
+			pth = os.Getenv("HOME")
+		}
+		err = os.Chdir(pth)
 	case exit:
 		exitCode := 0
 		if len(c.Args) > 0 {
@@ -50,7 +69,6 @@ func (c Command) Execute(shell *Shell) (err error) {
 	case executable:
 		_, file := filepath.Split(c.ExecutablePath)
 		cmd := exec.Command(file, c.Args...)
-		cmd.Dir = shell.Cwd
 		cmd.Path = c.ExecutablePath
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
