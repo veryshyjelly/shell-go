@@ -45,7 +45,7 @@ func (shell *Shell) Exec() error {
 }
 
 func (shell *Shell) ParseCommand(cmd string) (Command, error) {
-	argv := strings.Split(cmd, " ")
+	argv := tokenize(cmd)
 	command := Command{
 		Type: unknown,
 		Cmd:  argv[0],
